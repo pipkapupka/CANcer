@@ -1,10 +1,13 @@
 #include "EventLoopShit.h"
 #include <unistd.h>
 
-std::optional<EventLoopShit> EventLoopShit::create() {
-    const int epfd = epoll_create1(0);
-    if (epfd == -1)
+std::optional<EventLoopShit> EventLoopShit::create(int& error) {
+    const int epfd = epoll_create1(EPOLL_CLOEXEC);
+    if (epfd == -1) {
+        error = errno;
         return std::nullopt;
+    }
+    error = 0;
     return EventLoopShit(epfd);
 }
 
@@ -35,28 +38,48 @@ EventLoopShit& EventLoopShit::operator=(EventLoopShit&& other) noexcept {
     return *this;
 }
 
-int EventLoopShit::ctl_add(const int fd, const uint32_t events) const {
+int EventLoopShit::ctl_add(const int fd, const uint32_t events, int& error) const {
     epoll_event ev{};
     ev.events = events;
     ev.data.fd = fd;
-    return epoll_ctl(epfd_, EPOLL_CTL_ADD, fd, &ev);
+    const int status = epoll_ctl(epfd_, EPOLL_CTL_ADD, fd, &ev);
+    if (status != 0) {
+        error = errno;
+        return status;
+    }
+    error = 0;
+    return status;
 }
 
-int EventLoopShit::ctl_mod(const int fd, const uint32_t events) const {
+int EventLoopShit::ctl_mod(const int fd, const uint32_t events, int& error) const {
     epoll_event ev{};
     ev.events = events;
     ev.data.fd = fd;
-    return epoll_ctl(epfd_, EPOLL_CTL_MOD, fd, &ev);
+    const int status = epoll_ctl(epfd_, EPOLL_CTL_MOD, fd, &ev);
+    if (status != 0) {
+        error = errno;
+        return status;
+    }
+    error = 0;
+    return status;
 }
 
-int EventLoopShit::ctl_del(const int fd) const {
-    return epoll_ctl(epfd_, EPOLL_CTL_DEL, fd, nullptr);
+int EventLoopShit::ctl_del(const int fd, int& error) const {
+    const int status = epoll_ctl(epfd_, EPOLL_CTL_DEL, fd, nullptr);
+    if (status != 0) {
+        error = errno;
+        return status;
+    }
+    error = 0;
+    return status;
 }
 
-SpanShit<epoll_event> EventLoopShit::wait(const int timeout) {
+SpanShit<epoll_event> EventLoopShit::wait(int& error, const int timeout) {
     const int ready = epoll_wait(epfd_, events_.data(), MAX_EVENTS, timeout);
-    if (ready <= 0) {
+    if (ready < 0) {
+        error = errno;
         return {nullptr, 0};
     }
-    return SpanShit(events_.data(), static_cast<std::size_t>(ready));
+    error = 0;
+    return {events_.data(), static_cast<std::size_t>(ready)};
 }
