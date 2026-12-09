@@ -31,15 +31,19 @@ int main() {
     // ---------------------- //
 
     // --- EventLoopShit ---
-    EventLoopShit event_loop((EventLoopShit::create().value()));
+    int create_error = 0;
+    EventLoopShit event_loop((EventLoopShit::create(create_error).value()));
+    std::cout << (create_error ? "Есть ошибка при создании epoll" : "Нет ошибки с созданием epoll") << std::endl;
 
     epoll_event can_socket_event {};
     can_socket_event.events = EPOLLIN;
     can_socket_event.data.fd = can_socket;
 
-    if (event_loop.ctl_add(can_socket, can_socket_event.events) == -1) {
+    int ctl_error = 0;
+    if (event_loop.ctl_add(can_socket, can_socket_event.events, ctl_error) == -1) {
         std::cerr << "Something goes wrong with epoll ctl" << std::endl;
     }
+    std::cout << (ctl_error ? "Есть ошибка при настройке epoll" : "Нет ошибок при настройке epoll") << std::endl;
 
     while (true) {
         can_frame frame_to_send = {
@@ -53,7 +57,9 @@ int main() {
             std::cout << "Сделали грязь и отправили кадр в сокет" << std::endl;
         }
 
-        SpanShit<epoll_event> ready = event_loop.wait(1000);
+        int wait_error = 0;
+        SpanShit<epoll_event> ready = event_loop.wait(wait_error, 200);
+        std::cout << (wait_error ? "Есть ошибка при ожидании дескрипторов в epoll" : "Нет ошибок при ожидании дескрипторов в epoll") << std::endl;
         // TODO: add errno validation
         // if (ready == -1) {
         //     std::cerr << "Something goes wrong with epoll waiting" << std::endl;

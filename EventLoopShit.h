@@ -3,6 +3,7 @@
 #include <array>
 #include <optional>
 #include <sys/epoll.h>
+#include <cerrno>
 #include <cstdint>
 #include <cstddef>
 
@@ -10,7 +11,7 @@
 
 class EventLoopShit {
 public:
-    static std::optional<EventLoopShit> create();
+    static std::optional<EventLoopShit> create(int& error);
 
     ~EventLoopShit();
     EventLoopShit(const EventLoopShit& other) = delete;
@@ -18,11 +19,11 @@ public:
     EventLoopShit(EventLoopShit&& other) noexcept;
     EventLoopShit& operator=(EventLoopShit&& other) noexcept;
 
-    [[nodiscard]] int ctl_add(int fd, uint32_t events) const;
-    [[nodiscard]] int ctl_mod(int fd, uint32_t events) const;
-    [[nodiscard]] int ctl_del(int fd) const;
+    [[nodiscard]] int ctl_add(int fd, uint32_t events, int& error) const;
+    [[nodiscard]] int ctl_mod(int fd, uint32_t events, int& error) const;
+    [[nodiscard]] int ctl_del(int fd, int& error) const;
 
-    SpanShit<epoll_event> wait(int timeout = -1);
+    SpanShit<epoll_event> wait(int& error, int timeout = -1);
 private:
     explicit EventLoopShit(int epfd);
     constexpr static std::size_t MAX_EVENTS = 16;
