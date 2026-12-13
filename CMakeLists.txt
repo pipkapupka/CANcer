@@ -3,7 +3,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 project(CANAPI_Reborn)
 
-add_executable(CANAPI_Reborn main.cpp EventLoopShit.cpp)
+add_executable(CANAPI_Reborn main.cpp EventLoopShit.cpp CanSocketShit.cpp)
 
 target_compile_options(CANAPI_Reborn PRIVATE
         -Wall
