@@ -43,10 +43,18 @@ CanSocketShit& CanSocketShit::operator=(CanSocketShit &&other) noexcept {
     return *this;
 }
 
-bool CanSocketShit::binding(int& error) const {
+bool CanSocketShit::binding(const char* can_interface, int& error) const {
+    if (can_interface == nullptr) {
+        return false;
+    }
+
+    if (can_interface[0] == '\0') {
+        return false;
+    }
+
     sockaddr_can can_addr{};
     can_addr.can_family = AF_CAN;
-    can_addr.can_ifindex = static_cast<int>(if_nametoindex("vcan0"));
+    can_addr.can_ifindex = static_cast<int>(if_nametoindex(can_interface));
 
     if (can_addr.can_ifindex == 0) {
         error = errno;

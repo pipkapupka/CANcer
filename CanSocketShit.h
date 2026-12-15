@@ -14,7 +14,7 @@ public:
     CanSocketShit(CanSocketShit&& other) noexcept;
     CanSocketShit& operator=(CanSocketShit&& other) noexcept;
 
-    [[nodiscard]] bool binding(int& error) const;
+    [[nodiscard]] bool binding(const char* can_interface, int& error) const;
     [[nodiscard]] ssize_t send_frame(const can_frame& frame, int& error) const;
     [[nodiscard]] ssize_t read_frame(can_frame& frame, int& error) const;
 
