@@ -19,6 +19,7 @@ public:
     [[nodiscard]] ssize_t read_frame(can_frame& frame, int& error) const;
 
     [[nodiscard]] int get_socket_fd() const;
+    [[nodiscard]] int get_socket_error() const;
 
 private:
     explicit CanSocketShit(int socket_fd);

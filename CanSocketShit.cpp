@@ -97,3 +97,14 @@ ssize_t CanSocketShit::read_frame(can_frame &frame, int& error) const {
 int CanSocketShit::get_socket_fd() const {
     return socket_fd_;
 }
+
+int CanSocketShit::get_socket_error() const {
+    int error = 0;
+    socklen_t len = sizeof(error);
+
+    if (getsockopt(socket_fd_, SOL_SOCKET, SO_ERROR, &error, &len) < 0) {
+        return errno;
+    }
+
+    return error;
+}
