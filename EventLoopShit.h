@@ -22,7 +22,7 @@ public:
     [[nodiscard]] int ctl_add(int fd, uint32_t events, int& error) const;
     [[nodiscard]] int ctl_mod(int fd, uint32_t events, int& error) const;
     [[nodiscard]] int ctl_del(int fd, int& error) const;
-    SpanShit<epoll_event> wait(int& error, int timeout = -1);
+    CANcer::SpanShit<epoll_event> wait(int& error, int timeout = -1);
 
 private:
     explicit EventLoopShit(int epfd);

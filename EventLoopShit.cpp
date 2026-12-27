@@ -74,7 +74,7 @@ int EventLoopShit::ctl_del(const int fd, int& error) const {
     return status;
 }
 
-SpanShit<epoll_event> EventLoopShit::wait(int& error, const int timeout) {
+CANcer::SpanShit<epoll_event> EventLoopShit::wait(int& error, const int timeout) {
     const int ready = epoll_wait(epfd_, events_.data(), MAX_EVENTS, timeout);
     if (ready < 0) {
         error = errno;
